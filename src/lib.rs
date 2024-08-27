@@ -116,12 +116,12 @@ impl Ctydat {
                     Prefix::Callsign(callsign, overrides) => {
                         let c = callsign.to_ascii_uppercase();
                         callsign_trie
-                            .insert_str(&c, (country.clone(), overrides.unwrap_or_default()));
+                            .insert(&*c, (country.clone(), overrides.unwrap_or_default()));
                     }
                     Prefix::Prefix(prefix, overrides) => {
                         let p = prefix.to_ascii_uppercase();
                         prefix_trie
-                            .insert_str(&p, (country.clone(), overrides.unwrap_or_default()));
+                            .insert(&*p, (country.clone(), overrides.unwrap_or_default()));
                     }
                 }
             }
