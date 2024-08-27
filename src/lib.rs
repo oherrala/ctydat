@@ -109,7 +109,7 @@ impl Ctydat {
 
         for mut country in countries.into_iter() {
             let prefix_list = country.prefix_list;
-            country.prefix_list = Vec::new();
+            country.prefix_list = Default::default();
             let country = Arc::new(country);
             for prefix_alias in prefix_list {
                 match prefix_alias {
@@ -167,14 +167,14 @@ pub struct Country {
     ///
     /// If an alias prefix is a [Prefix::Callsign], this indicates that the
     /// prefix is to be treated as a full callsign, i.e. must be an exact match.
-    pub prefix_list: Vec<Prefix>,
+    pub prefix_list: Box<[Prefix]>,
 }
 
 impl Country {
     /// Return new copy of [Country] after implementing the provided list of [Override]s.
     fn implement_overrides(&self, overrides: &[Override]) -> Country {
         let mut country: Country = self.clone();
-        country.prefix_list = Vec::new();
+        country.prefix_list = Default::default();
         for or in overrides {
             match or {
                 Override::Continent(continent) => country.continent = continent.clone(),
@@ -395,7 +395,7 @@ fn parser() -> impl Parser<char, Vec<Country>, Error = Simple<char>> {
                 longitude,
                 time_offset,
                 primary_prefix,
-                prefix_list,
+                prefix_list: prefix_list.into(),
             }
         });
 
