@@ -147,7 +147,7 @@ impl Ctydat {
 #[derive(Clone, Debug)]
 pub struct Country {
     /// Country Name
-    pub country_name: String,
+    pub country_name: Box<str>,
     /// CQ Zone
     pub cq_zone: u8,
     /// ITU Zone
@@ -451,7 +451,7 @@ mod tests {
     fn test_parser() {
         let ctydat = parser().parse(FINLAND).unwrap();
         let cty = ctydat.first().unwrap();
-        assert_eq!(cty.country_name, "Finland");
+        assert_eq!(&*cty.country_name, "Finland");
         assert_eq!(cty.cq_zone, 15);
         assert_eq!(cty.itu_zone, 18);
         assert_eq!(cty.latitude, 61.38);
