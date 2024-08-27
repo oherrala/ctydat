@@ -47,7 +47,7 @@ impl Ctydat {
 
         let countries = parser().parse(s).map_err(|err| {
             tracing::error!("Parse errors found: {:?}", err);
-            return io::Error::new(io::ErrorKind::InvalidInput, "parse error");
+            io::Error::new(io::ErrorKind::InvalidInput, "parse error")
         })?;
 
         tracing::debug!(
@@ -177,7 +177,7 @@ impl Country {
         country.prefix_list = Default::default();
         for or in overrides {
             match or {
-                Override::Continent(continent) => country.continent = continent.clone(),
+                Override::Continent(continent) => country.continent = *continent,
                 Override::Coordinates(lat, lon) => {
                     country.latitude = *lat;
                     country.longitude = *lon;
@@ -265,11 +265,11 @@ fn parser() -> impl Parser<char, Vec<Country>, Error = Simple<char>> {
 
     let cq_zone = text::digits(10)
         .labelled("CQ zone")
-        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, format!("{e}"))));
+        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, e)));
 
     let itu_zone = text::digits(10)
         .labelled("ITU zone")
-        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, format!("{e}"))));
+        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, e)));
 
     let continent = filter(ascii_not_comma)
         .repeated()
@@ -277,26 +277,26 @@ fn parser() -> impl Parser<char, Vec<Country>, Error = Simple<char>> {
         .labelled("Continent")
         .collect::<String>()
         .try_map(|s, span| {
-            Continent::from_str(&s).map_err(|e| Simple::custom(span, format!("{e}")))
+            Continent::from_str(&s).map_err(|e| Simple::custom(span, e))
         });
 
     let latitude = filter(ascii_float)
         .repeated()
         .labelled("Latitude")
         .collect()
-        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, format!("{e}"))));
+        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, e)));
 
     let longitude = filter(ascii_float)
         .repeated()
         .labelled("Longitude")
         .collect()
-        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, format!("{e}"))));
+        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, e)));
 
     let time_offset = filter(ascii_float)
         .repeated()
         .labelled("Time offset")
         .collect()
-        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, format!("{e}"))));
+        .try_map(|s: String, span| s.parse().map_err(|e| Simple::custom(span, e)));
 
     let primary_prefix = filter(ascii_not_comma)
         .repeated()
@@ -304,7 +304,7 @@ fn parser() -> impl Parser<char, Vec<Country>, Error = Simple<char>> {
         .labelled("Primary prefix")
         .collect::<String>()
         .try_map(|s, span| {
-            TinyAsciiStr::from_str(&s).map_err(|e| Simple::custom(span, format!("{e}")))
+            TinyAsciiStr::from_str(&s).map_err(|e| Simple::custom(span, e))
         });
 
     let prefix_list = {
@@ -343,12 +343,12 @@ fn parser() -> impl Parser<char, Vec<Country>, Error = Simple<char>> {
             .then(over_ride.repeated())
             .try_map(|(c, o), span| {
                 let callsign =
-                    TinyAsciiStr::from_str(&c).map_err(|e| Simple::custom(span, format!("{e}")))?;
+                    TinyAsciiStr::from_str(&c).map_err(|e| Simple::custom(span, e))?;
                 Ok(Prefix::Callsign(callsign, empty_is_none(o.into())))
             })
             .or(prefix.then(over_ride.repeated()).try_map(|(p, o), span| {
                 let prefix =
-                    TinyAsciiStr::from_str(&p).map_err(|e| Simple::custom(span, format!("{e}")))?;
+                    TinyAsciiStr::from_str(&p).map_err(|e| Simple::custom(span, e))?;
                 Ok(Prefix::Prefix(prefix, empty_is_none(o.into())))
             }));
 
