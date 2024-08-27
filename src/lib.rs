@@ -27,9 +27,9 @@ pub fn from_str(s: &str) -> io::Result<Ctydat> {
 #[derive(Debug)]
 pub struct Ctydat {
     /// A trie holding all exact callsigns
-    callsign_trie: PatriciaMap<(Arc<Country>, Vec<Override>)>,
+    callsign_trie: PatriciaMap<(Arc<Country>, Box<[Override]>)>,
     /// A trie holding all callsign prefixes
-    prefix_trie: PatriciaMap<(Arc<Country>, Vec<Override>)>,
+    prefix_trie: PatriciaMap<(Arc<Country>, Box<[Override]>)>,
 }
 
 impl Ctydat {
@@ -235,9 +235,9 @@ impl fmt::Display for Continent {
 pub enum Prefix {
     /// A full callsign
     // Longest found from dataset was 13 chars (A60STAYHOME/1)
-    Callsign(TinyAsciiStr<16>, Option<Vec<Override>>),
+    Callsign(TinyAsciiStr<16>, Option<Box<[Override]>>),
     /// A single prefix
-    Prefix(TinyAsciiStr<8>, Option<Vec<Override>>),
+    Prefix(TinyAsciiStr<8>, Option<Box<[Override]>>),
 }
 
 /// A [Country] prefix alias list (see [Country::prefix_list]) can include
@@ -344,12 +344,12 @@ fn parser() -> impl Parser<char, Vec<Country>, Error = Simple<char>> {
             .try_map(|(c, o), span| {
                 let callsign =
                     TinyAsciiStr::from_str(&c).map_err(|e| Simple::custom(span, format!("{e}")))?;
-                Ok(Prefix::Callsign(callsign, empty_is_none(o)))
+                Ok(Prefix::Callsign(callsign, empty_is_none(o.into())))
             })
             .or(prefix.then(over_ride.repeated()).try_map(|(p, o), span| {
                 let prefix =
                     TinyAsciiStr::from_str(&p).map_err(|e| Simple::custom(span, format!("{e}")))?;
-                Ok(Prefix::Prefix(prefix, empty_is_none(o)))
+                Ok(Prefix::Prefix(prefix, empty_is_none(o.into())))
             }));
 
         one_dxcc
@@ -402,7 +402,7 @@ fn parser() -> impl Parser<char, Vec<Country>, Error = Simple<char>> {
     one_country.repeated()
 }
 
-fn empty_is_none<V>(i: Vec<V>) -> Option<Vec<V>> {
+fn empty_is_none<V>(i: Box<[V]>) -> Option<Box<[V]>> {
     if i.is_empty() {
         None
     } else {
